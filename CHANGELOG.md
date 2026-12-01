@@ -13,5 +13,16 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the BWT Perla integration, created from the Gladys JavaScript template.
+- Local reading of a BWT Perla softener (REST API on the home network): status, salt level and remaining days, flow rate, treated water (day, month, year), hardness in/out and regeneration count.
+- Scene triggers `regeneration_done`, `salt_low` and `status_changed`, scene action `refresh_data`, and the `softener_status` dashboard widget.
+- `test_connection` action in the Configuration screen; documentation and manifest texts in English, French, German and Spanish; cover image.
+
+### Removed
+
+- The template demo devices, weather example, `identify` action and cloud/local transport badge.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is at its latest version (0.16.1).
 
 [Unreleased]: https://github.com/gboulvin/gladys-bwt-perla/commits/main

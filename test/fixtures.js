@@ -1,0 +1,22 @@
+// Raw `GetCurrentData` answer of a healthy softener, shared by the tests.
+export const RAW = {
+  ActiveErrorIDs: '',
+  BlendedWaterSinceSetup_l: 52000,
+  CapacityColumn1_ml_dH: 100,
+  CapacityColumn2_ml_dH: -1,
+  CurrentFlowrate_l_h: 600,
+  FirmwareVersion: '2.0233',
+  HardnessIN_fH: 30,
+  HardnessOUT_fH: 5,
+  LastRegenerationColumn1: '2026-11-30 03:00:00',
+  LastServiceTechnican: '',
+  OutOfService: 0,
+  RegenerationCountSinceSetup: 120,
+  RegenerativLevel: 62,
+  RegenerativRemainingDays: 41,
+  RegenerativSinceSetup_g: 9000,
+  ShowError: 0,
+  WaterTreatedCurrentDay_l: 180,
+  WaterTreatedCurrentMonth_l: 4200,
+  WaterTreatedCurrentYear_l: 50000,
+};

@@ -3,79 +3,88 @@
   "type": "device",
   "name": "BWT Perla",
   "description": {
-    "en": "Adoucisseurs BWT",
-    "fr": "Intégration BWT Perla pour Gladys Assistant.",
-    "de": "BWT Perla-Integration für Gladys Assistant.",
-    "es": "Integración de BWT Perla para Gladys Assistant."
+    "en": "Monitor your BWT Perla water softener locally: salt, water usage, alerts.",
+    "fr": "Suivez votre adoucisseur BWT Perla en local : sel, consommation d'eau, alertes.",
+    "de": "BWT Perla Enthärter lokal überwachen: Salz, Wasserverbrauch, Warnungen.",
+    "es": "Supervise su descalcificador BWT Perla en local: sal, consumo de agua, alertas."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-bwt-perla:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-bwt-perla/main/cover.png",
   "categories": ["appliances"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "Enable the local API in the softener menu (firmware 2.02xx or later), register the device in the BWT app to get its login code, then enter its IP address and that code.",
+        "fr": "Activez l'API locale dans le menu de l'adoucisseur (firmware 2.02xx ou plus), enregistrez l'appareil dans l'application BWT pour obtenir son code de connexion, puis saisissez son adresse IP et ce code.",
+        "de": "Aktivieren Sie die lokale API im Menü des Enthärters (Firmware 2.02xx oder neuer), registrieren Sie das Gerät in der BWT-App, um den Login-Code zu erhalten, und geben Sie IP-Adresse und Code ein.",
+        "es": "Active la API local en el menú del descalcificador (firmware 2.02xx o superior), registre el aparato en la app BWT para obtener su código de acceso e introduzca su dirección IP y ese código."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "IP address",
+        "fr": "Adresse IP",
+        "de": "IP-Adresse",
+        "es": "Dirección IP"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Address of the softener on your home network.",
+        "fr": "Adresse de l'adoucisseur sur votre réseau local.",
+        "de": "Adresse des Enthärters in Ihrem Heimnetz.",
+        "es": "Dirección del descalcificador en su red local."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "code",
+      "type": "secret",
+      "label": {
+        "en": "Login code",
+        "fr": "Code de connexion",
+        "de": "Login-Code",
+        "es": "Código de acceso"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "description": {
+        "en": "Login code of the device, obtained when registering it in the BWT app.",
+        "fr": "Code de connexion de l'appareil, obtenu en l'enregistrant dans l'application BWT.",
+        "de": "Login-Code des Geräts, den Sie bei der Registrierung in der BWT-App erhalten.",
+        "es": "Código de acceso del aparato, obtenido al registrarlo en la app BWT."
+      },
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the softener is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture de l'adoucisseur, en secondes (une minute minimum).",
+        "de": "Wie oft der Enthärter gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura del descalcificador, en segundos (mínimo un minuto)."
       },
       "required": false,
       "default": 300,
@@ -85,94 +94,273 @@
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "regeneration_done",
+      "label": {
+        "en": "Regeneration done",
+        "fr": "Régénération effectuée",
+        "de": "Regeneration abgeschlossen",
+        "es": "Regeneración realizada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The softener ran a regeneration cycle.",
+        "fr": "L'adoucisseur a effectué un cycle de régénération.",
+        "de": "Der Enthärter hat einen Regenerationszyklus durchgeführt.",
+        "es": "El descalcificador realizó un ciclo de regeneración."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Softener",
+            "fr": "Adoucisseur",
+            "de": "Enthärter",
+            "es": "Descalcificador"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "count",
+          "type": "number",
+          "label": {
+            "en": "Regenerations since setup",
+            "fr": "Régénérations depuis la mise en service",
+            "de": "Regenerationen seit Inbetriebnahme",
+            "es": "Regeneraciones desde la puesta en marcha"
+          }
         },
         {
-          "key": "target",
+          "key": "salt_level",
+          "type": "number",
+          "label": {
+            "en": "Salt level (%)",
+            "fr": "Niveau de sel (%)",
+            "de": "Salzstand (%)",
+            "es": "Nivel de sal (%)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "salt_low",
+      "label": {
+        "en": "Salt running low",
+        "fr": "Sel bientôt épuisé",
+        "de": "Salz wird knapp",
+        "es": "Sal a punto de agotarse"
+      },
+      "description": {
+        "en": "The salt level dropped below 15 %.",
+        "fr": "Le niveau de sel est passé sous 15 %.",
+        "de": "Der Salzstand ist unter 15 % gefallen.",
+        "es": "El nivel de sal bajó del 15 %."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Softener",
+            "fr": "Adoucisseur",
+            "de": "Enthärter",
+            "es": "Descalcificador"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "salt_level",
+          "type": "number",
+          "label": {
+            "en": "Salt level (%)",
+            "fr": "Niveau de sel (%)",
+            "de": "Salzstand (%)",
+            "es": "Nivel de sal (%)"
+          }
+        },
+        {
+          "key": "days",
+          "type": "number",
+          "label": {
+            "en": "Days of salt left",
+            "fr": "Jours de sel restants",
+            "de": "Verbleibende Salztage",
+            "es": "Días de sal restantes"
+          }
+        }
+      ]
+    },
+    {
+      "key": "status_changed",
+      "label": {
+        "en": "Status changed",
+        "fr": "État de l'adoucisseur modifié",
+        "de": "Status geändert",
+        "es": "Estado modificado"
+      },
+      "description": {
+        "en": "The softener switched between ok, warning and error.",
+        "fr": "L'adoucisseur est passé entre OK, avertissement et erreur.",
+        "de": "Der Enthärter wechselte zwischen OK, Warnung und Fehler.",
+        "es": "El descalcificador cambió entre OK, aviso y error."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Softener",
+            "fr": "Adoucisseur",
+            "de": "Enthärter",
+            "es": "Descalcificador"
+          }
+        },
+        {
+          "key": "status",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New status",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "ok",
+              "label": {
+                "en": "OK",
+                "fr": "OK",
+                "de": "OK",
+                "es": "OK"
+              }
+            },
+            {
+              "value": "warning",
+              "label": {
+                "en": "Warning",
+                "fr": "Avertissement",
+                "de": "Warnung",
+                "es": "Aviso"
+              }
+            },
+            {
+              "value": "error",
+              "label": {
+                "en": "Error",
+                "fr": "Erreur",
+                "de": "Fehler",
+                "es": "Error"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "status",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New status",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          }
+        },
+        {
+          "key": "errors",
+          "type": "string",
+          "label": {
+            "en": "Active error codes",
+            "fr": "Codes d'erreur actifs",
+            "de": "Aktive Fehlercodes",
+            "es": "Códigos de error activos"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_data",
+      "label": {
+        "en": "Refresh the softener",
+        "fr": "Actualiser l'adoucisseur",
+        "de": "Enthärter aktualisieren",
+        "es": "Actualizar el descalcificador"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
+      "description": {
+        "en": "Read the softener now and update its values.",
+        "fr": "Lit l'adoucisseur maintenant et met à jour ses valeurs.",
+        "de": "Liest den Enthärter jetzt und aktualisiert die Werte.",
+        "es": "Lee el descalcificador ahora y actualiza sus valores."
+      },
+      "timeout_seconds": 30,
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "salt_level",
+          "type": "number",
+          "label": {
+            "en": "Salt level (%)",
+            "fr": "Niveau de sel (%)",
+            "de": "Salzstand (%)",
+            "es": "Nivel de sal (%)"
+          }
+        },
+        {
+          "key": "treated_today",
+          "type": "number",
+          "label": {
+            "en": "Water treated today (L)",
+            "fr": "Eau traitée aujourd'hui (L)",
+            "de": "Heute behandeltes Wasser (L)",
+            "es": "Agua tratada hoy (L)"
+          }
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "Status",
+            "fr": "État",
+            "de": "Status",
+            "es": "Estado"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "softener_status",
+      "label": {
+        "en": "BWT Perla softener",
+        "fr": "Adoucisseur BWT Perla",
+        "de": "BWT Perla Enthärter",
+        "es": "Descalcificador BWT Perla"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Salt level, water treated today, status and hardness.",
+        "fr": "Niveau de sel, eau traitée aujourd'hui, état et dureté.",
+        "de": "Salzstand, heute behandeltes Wasser, Status und Härte.",
+        "es": "Nivel de sal, agua tratada hoy, estado y dureza."
+      },
+      "icon": "droplet",
       "action_timeout_seconds": 15
     }
   ]
