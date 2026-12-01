@@ -1,93 +1,77 @@
-import { test } from 'node:test';
+import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { DEVICE_BLUEPRINTS } from '../src/devices/index.js';
-import { MOTION_DETECTED_TRIGGER, motionSensor } from '../src/devices/motionSensor.js';
+import { SCENE_TRIGGER_KEYS } from '../src/devices/index.js';
+import { resetSoftenerState, softener } from '../src/devices/softener.js';
 import { SCENE_ACTIONS } from '../src/scenes.js';
 import { normalizeConfig } from '../src/config.js';
+import { RAW } from './fixtures.js';
 
 const manifest = JSON.parse(
   await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
 );
-const config = normalizeConfig();
-
-const declarationOf = (list, key) => manifest[list].find((entry) => entry.key === key);
+const config = normalizeConfig({ host: '192.168.1.50', code: '123456' });
 const keysOf = (list) => (list ?? []).map((entry) => entry.key);
-const deviceIdOf = (gladys, key) =>
-  DEVICE_BLUEPRINTS.find((bp) => bp.key === key).deviceExternalId(gladys);
 
-// Let the async interval callback run to completion.
-const flush = () => new Promise((resolve) => setImmediate(resolve));
-
-test('the motion sensor fires one motion_detected event per detection, none on the clear', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
-  try {
-    t.mock.timers.tick(60_000);
-    await flush();
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'one detection, one event');
-    assert.equal(gladys.fake.sceneEvents[0].key, MOTION_DETECTED_TRIGGER);
-    assert.equal(gladys.fake.states.at(-1).state, 1, 'the state is still published');
-
-    t.mock.timers.tick(10_000);
-    await flush();
-    assert.equal(gladys.fake.states.at(-1).state, 0, 'the detection is cleared');
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'the clear fires no event');
-  } finally {
-    stopPush();
-  }
+let raw;
+beforeEach((t) => {
+  resetSoftenerState();
+  raw = { ...RAW };
+  t.mock.method(globalThis, 'fetch', async () => ({
+    status: 200,
+    ok: true,
+    text: async () => JSON.stringify(raw),
+  }));
 });
 
-test('motion_detected data only carries keys the trigger declares', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+test('refresh_data returns the declared outputs and publishes the states', async () => {
   const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
-  try {
-    t.mock.timers.tick(60_000);
-    await flush();
-  } finally {
-    stopPush();
-  }
-  const [{ data }] = gladys.fake.sceneEvents;
-  const trigger = declarationOf('scene_triggers', MOTION_DETECTED_TRIGGER);
-  // The core keeps the `fields` keys (filters) and the `variables` keys
-  // (exposed to the scene): any other key would be silently dropped.
-  const declared = [...keysOf(trigger.fields), ...keysOf(trigger.variables)];
-  for (const [key, value] of Object.entries(data)) {
-    assert.ok(declared.includes(key), `data.${key} is not declared, the core would drop it`);
-    assert.ok(value === null || typeof value !== 'object', `data.${key} must be a primitive`);
-  }
-  // A `"source": "devices"` filter stores a device external_id.
-  assert.equal(data.device, deviceIdOf(gladys, 'motion-sensor'));
-  const targets = trigger.fields.find((field) => field.key === 'target').options;
-  assert.ok(
-    targets.some((option) => option.value === data.target),
-    `data.target "${data.target}" must be one of the filter options`,
-  );
-});
-
-test('identify_device signals the chosen device and returns the declared outputs', async () => {
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'light') },
-    config,
-  });
-  assert.deepEqual(outputs, { signalled: true });
-  const declared = keysOf(declarationOf('scene_actions', 'identify_device').outputs);
+  const outputs = await SCENE_ACTIONS.refresh_data(gladys, { fields: {}, config });
+  assert.deepEqual(outputs, { salt_level: 62, treated_today: 180, status: 'ok' });
+  const declared = keysOf(manifest.scene_actions.find((a) => a.key === 'refresh_data').outputs);
   for (const key of Object.keys(outputs)) {
-    assert.ok(declared.includes(key), `output "${key}" is not declared, the core would drop it`);
+    assert.ok(declared.includes(key), `output "${key}" is not declared`);
   }
+  assert.ok(gladys.fake.states.length > 0);
 });
 
-test('identify_device reports a device that cannot signal itself through its output', async () => {
-  // Not a failure: a scene action is never a condition, the scene author
-  // gates the following actions on the output instead.
+test('refresh_data never fires a scene event (no loop through a scene)', async () => {
   const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'weather-station') },
-    config,
+  await softener.onPoll(gladys, config);
+  raw.RegenerationCountSinceSetup = 121;
+  await SCENE_ACTIONS.refresh_data(gladys, { fields: {}, config });
+  assert.equal(gladys.fake.sceneEvents.length, 0);
+});
+
+test('refresh_data fails when the softener is unreachable', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => {
+    throw new Error('down');
   });
-  assert.deepEqual(outputs, { signalled: false });
+  await assert.rejects(SCENE_ACTIONS.refresh_data(createFakeGladys(), { fields: {}, config }));
+});
+
+test('the data of every trigger only carries keys it declares', async () => {
+  const gladys = createFakeGladys();
+  await softener.onPoll(gladys, config);
+  raw.RegenerationCountSinceSetup = 121;
+  raw.RegenerativLevel = 5;
+  raw.ShowError = 1;
+  await softener.onPoll(gladys, config);
+  assert.deepEqual(
+    gladys.fake.sceneEvents.map((e) => e.key).sort(),
+    [...SCENE_TRIGGER_KEYS].sort(),
+  );
+  for (const { key, data } of gladys.fake.sceneEvents) {
+    const trigger = manifest.scene_triggers.find((t) => t.key === key);
+    const declared = [...keysOf(trigger.fields), ...keysOf(trigger.variables)];
+    for (const [name, value] of Object.entries(data)) {
+      assert.ok(declared.includes(name), `${key}: data.${name} would be dropped`);
+      assert.ok(value === null || typeof value !== 'object');
+    }
+    const status = trigger.fields.find((f) => f.key === 'status');
+    if (status) {
+      assert.ok(status.options.some((o) => o.value === data.status));
+    }
+  }
 });

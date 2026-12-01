@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b4f8a"/>
+      <stop offset="1" stop-color="#0a2f57"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <!-- softener tank -->
+  <rect x="120" y="120" width="170" height="290" rx="30" fill="#e8f3fb"/>
+  <rect x="120" y="120" width="170" height="60" rx="30" fill="#00a0e3"/>
+  <rect x="140" y="215" width="130" height="165" rx="14" fill="#bfe0f4"/>
+  <rect x="140" y="300" width="130" height="80" rx="14" fill="#00a0e3"/>
+  <!-- water drop -->
+  <path d="M205 225 C205 225 175 262 175 280 a30 30 0 0 0 60 0 C235 262 205 225 205 225 Z" fill="#ffffff"/>
+  <!-- title -->
+  <text x="340" y="240" font-family="DejaVu Sans, Arial, sans-serif" font-size="92" font-weight="700" fill="#ffffff">BWT</text>
+  <text x="340" y="330" font-family="DejaVu Sans, Arial, sans-serif" font-size="92" font-weight="700" fill="#4cc3f5">Perla</text>
+  <text x="344" y="385" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" fill="#cfe8f7">Gladys Assistant</text>
+  <rect x="344" y="150" width="120" height="8" rx="4" fill="#4cc3f5"/>
+</svg>
